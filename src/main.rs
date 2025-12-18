@@ -1,8 +1,6 @@
 //! The main NES emulator.
 
-mod cpu;
-
-use crate::cpu::Cpu;
+use nes_rs::Cpu;
 
 fn main() {
     let cpu = Cpu::new();
