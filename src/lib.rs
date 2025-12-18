@@ -1,4 +1,4 @@
-//! Tools for programatically emulating an NES.
+//! Tools for programmatically emulating an NES.
 
 mod cpu;
 mod opcode;

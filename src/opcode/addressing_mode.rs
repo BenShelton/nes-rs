@@ -5,6 +5,10 @@ use crate::cpu::Cpu;
 /// Describes how an operation reads a value.
 #[derive(Debug, PartialEq)]
 pub enum AddressingMode {
+    /// Operate directly upon the accumulator.
+    Accumulator,
+    /// A byte relative offset added to the program counter if true.
+    Relative,
     /// A byte constant stored with the instruction.
     Immediate,
     /// A single byte address in the first page.
@@ -21,6 +25,10 @@ pub enum AddressingMode {
     AbsoluteX,
     /// An [`Absolute`] address with the Y register added.
     AbsoluteY,
+    /// A 2 byte address which identifies the location of the least
+    /// significant byte of another 2 byte address which is the real
+    /// target of the instruction.
+    Indirect,
     /// A 2 byte address with the X register added.
     /// Identifies an address where the actual target is.
     IndirectX,
@@ -40,21 +48,24 @@ impl AddressingMode {
             | AddressingMode::ZeroPageX
             | AddressingMode::ZeroPageY
             | AddressingMode::IndirectX
-            | AddressingMode::IndirectY => 1,
-            AddressingMode::Absolute | AddressingMode::AbsoluteX | AddressingMode::AbsoluteY => 2,
-            AddressingMode::Implied => 0,
+            | AddressingMode::IndirectY
+            | AddressingMode::Relative => 1,
+            AddressingMode::Absolute
+            | AddressingMode::AbsoluteX
+            | AddressingMode::AbsoluteY
+            | AddressingMode::Indirect => 2,
+            AddressingMode::Accumulator | AddressingMode::Implied => 0,
         }
     }
 
     /// Gets the correct address from the CPU.
     pub fn get_operand_address(&self, cpu: &mut Cpu) -> u16 {
         match self {
+            AddressingMode::Accumulator => todo!(),
+            AddressingMode::Relative => todo!(),
             AddressingMode::Immediate => cpu.program_counter,
-
             AddressingMode::ZeroPage => u16::from(cpu.mem_read(cpu.program_counter)),
-
             AddressingMode::Absolute => cpu.mem_read_u16(cpu.program_counter),
-
             AddressingMode::ZeroPageX => {
                 let pos = cpu.mem_read(cpu.program_counter);
                 u16::from(pos.wrapping_add(cpu.register_x))
@@ -63,7 +74,6 @@ impl AddressingMode {
                 let pos = cpu.mem_read(cpu.program_counter);
                 u16::from(pos.wrapping_add(cpu.register_y))
             }
-
             AddressingMode::AbsoluteX => {
                 let base = cpu.mem_read_u16(cpu.program_counter);
                 base.wrapping_add(u16::from(cpu.register_x))
@@ -72,7 +82,7 @@ impl AddressingMode {
                 let base = cpu.mem_read_u16(cpu.program_counter);
                 base.wrapping_add(u16::from(cpu.register_y))
             }
-
+            AddressingMode::Indirect => todo!(),
             AddressingMode::IndirectX => {
                 let base = cpu.mem_read(cpu.program_counter);
 
@@ -89,7 +99,6 @@ impl AddressingMode {
                 let deref_base = u16::from_le_bytes([hi, lo]);
                 deref_base.wrapping_add(u16::from(cpu.register_y))
             }
-
             AddressingMode::Implied => {
                 panic!("mode {self:?} is not supported");
             }

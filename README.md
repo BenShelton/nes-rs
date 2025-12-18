@@ -3,7 +3,7 @@ An NES emulator written in Rust.
 
 ## Goal
 
-To create an accurate emulation library that can be called programatically or used as a binary to run a ROM.
+To create an accurate emulation library that can be called programmatically or used as a binary to run a ROM.
 
 ## Resources
 
